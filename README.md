@@ -10,8 +10,8 @@ Stack: Next.js 16 (App Router, TypeScript) · Tailwind v4 · Supabase (Postgres 
 ## Build phases
 
 1. Architecture & schema ✔
-2. Project setup & core backend ✔ (this branch)
-3. Party creation & mobile vault (the actual screens)
+2. Project setup & core backend ✔
+3. Party creation & mobile vault ✔
 4. TV watch mode & realtime remote
 5. Host admin, health check, recap & deployment guide
 
@@ -77,6 +77,18 @@ All under `/api/parties/[slug]`. Identity is an httpOnly cookie, with the same t
 | `PUT /me/pin` | member | Set or clear your personal PIN. |
 | `GET /api/cron/keepalive` | Vercel cron | Daily: keeps Supabase awake, housekeeping, retries metadata. |
 | `GET /api/health` | anyone | Setup check (booleans only, never values). |
+
+## Screens (Phase 3)
+
+| Route | What |
+|---|---|
+| `/` | Start a party, paste an invite link, your parties on this device |
+| `/create` | Party name, cover, watch night, "I'm playing too", PIN / limits / vault mode / Risky tag |
+| `/p/[slug]` | Join (or get back in), then the vault: countdown, meter, leaderboard, spoiler-free feed, group-chat line, My drops, Paste a Reel |
+| `/p/[slug]?add=<url>` | Opens the add sheet prefilled (iOS Shortcut target) |
+| `/share` | Android share target: Instagram → Share → ReelParty |
+| `/p/[slug]/calendar.ics` | Watch-night calendar invite |
+| `/manifest.webmanifest`, `/p/[slug]/manifest.webmanifest` | PWA manifests (party version opens straight into that party) |
 
 ## Repo map
 

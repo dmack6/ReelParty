@@ -1,0 +1,7 @@
+import { buildManifest, manifestResponse } from "@/lib/manifest";
+
+export const dynamic = "force-static";
+
+export function GET() {
+  return manifestResponse(buildManifest());
+}
