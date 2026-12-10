@@ -118,7 +118,32 @@ export function VaultScreen({
         </nav>
       </header>
 
-      <Countdown meetupAt={dash.season.meetupAt} slug={slug} />
+      {dash.season.status === "watching" ? (
+        <a href={`/p/${slug}/live`} className="mt-8 flex items-center justify-between border-y border-accent/60 py-4 transition-colors duration-150 hover:border-accent">
+          <span>
+            <span className="font-mono text-xs uppercase tracking-[0.14em] text-accent">● Watch night is on</span>
+            <span className="mt-1 block text-ink">React from your phone</span>
+          </span>
+          <span className="text-accent">→</span>
+        </a>
+      ) : dash.season.status === "ended" ? (
+        <a href={`/p/${slug}/recap`} className="mt-8 flex items-center justify-between border-y border-line py-4 transition-colors duration-150 hover:border-line-strong">
+          <span>
+            <span className="font-mono text-xs uppercase tracking-[0.14em] text-muted">That&apos;s a wrap</span>
+            <span className="mt-1 block text-ink">See the recap</span>
+          </span>
+          <span className="text-muted">→</span>
+        </a>
+      ) : (
+        <>
+          <Countdown meetupAt={dash.season.meetupAt} slug={slug} />
+          {isHost && collecting ? (
+            <a href={`/p/${slug}/watch`} className="mt-3 inline-block text-sm text-muted hover:text-ink">
+              Host: start watch night early →
+            </a>
+          ) : null}
+        </>
+      )}
 
       {/* Meter */}
       <section className="mt-10 grid grid-cols-3 border-y border-line">
@@ -170,6 +195,26 @@ export function VaultScreen({
           <p className="mt-3 text-muted">Vault&apos;s empty. Someone go first.</p>
         )}
       </section>
+
+      {/* Vault mode off: it's an open playlist, so show it. */}
+      {dash.allReels && dash.season.status !== "ended" ? (
+        <section className="mt-12">
+          <Eyebrow right={<span className="font-mono text-xs text-faint">{dash.allReels.length}</span>}>Everything so far</Eyebrow>
+          <ol>
+            {dash.allReels.map((r) => (
+              <li key={r.id} className="border-b border-line">
+                <a href={r.url} target="_blank" rel="noreferrer noopener" className="group flex items-baseline gap-3 py-3">
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-ink transition-colors duration-150 group-hover:text-accent">{r.note ? `“${r.note}”` : r.shortcode ?? "Reel"}</span>
+                    <span className="block text-sm text-muted">{[r.by?.name, r.vibe ? VIBE_LABEL[r.vibe] : null].filter(Boolean).join(" · ")}</span>
+                  </span>
+                  <span className="font-mono text-xs text-faint">{timeAgo(r.submittedAt)}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null}
 
       {/* Group chat */}
       <Hype dash={dash} slug={slug} onCopied={(ok) => toast(ok ? "Copied. Go stir the group chat." : "Couldn't copy.")} />

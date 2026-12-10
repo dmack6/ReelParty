@@ -17,7 +17,14 @@ export async function GET() {
   if (!report.problems.some((p) => !p.startsWith("CRON_SECRET"))) {
     try {
       const { error } = await db().from("parties").select("id", { head: true, count: "exact" }).limit(1);
-      if (!error) database = "ok";
+      if (!error) {
+        // 0002 adds access_codes.host_session_id (TV pairing). Check it ran too.
+        const m2 = await db().from("access_codes").select("host_session_id", { head: true, count: "exact" }).limit(1);
+        if (m2.error) {
+          database = "migration_missing";
+          detail = "Run supabase/migrations/0002_watch_and_pairing.sql in the Supabase SQL editor.";
+        } else database = "ok";
+      }
       else if (error.code === "42P01" || /does not exist|schema cache/i.test(error.message)) {
         database = "migration_missing";
         detail = "Run supabase/migrations/0001_init.sql in the Supabase SQL editor.";

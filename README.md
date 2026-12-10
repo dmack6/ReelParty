@@ -12,14 +12,16 @@ Stack: Next.js 16 (App Router, TypeScript) · Tailwind v4 · Supabase (Postgres 
 1. Architecture & schema ✔
 2. Project setup & core backend ✔
 3. Party creation & mobile vault ✔
-4. TV watch mode & realtime remote
-5. Host admin, health check, recap & deployment guide
+4. TV watch mode & realtime remote ✔
+5. Host admin, health check, recap & deployment guide ✔
+
+**Deploying:** see [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Setup
 
 ### 1. Supabase
 1. Create a project at supabase.com (free tier is fine).
-2. **SQL Editor → New query**, paste all of `supabase/migrations/0001_init.sql`, run it.
+2. **SQL Editor → New query**, paste all of `supabase/migrations/0001_init.sql`, run it. Then do the same with `0002_watch_and_pairing.sql`.
 3. **Project Settings → API Keys** (or **API**): copy the project URL, the anon/publishable key and the service_role/secret key.
 
 ### 2. Vercel
@@ -90,6 +92,28 @@ All under `/api/parties/[slug]`. Identity is an httpOnly cookie, with the same t
 | `/p/[slug]/calendar.ics` | Watch-night calendar invite |
 | `/manifest.webmanifest`, `/p/[slug]/manifest.webmanifest` | PWA manifests (party version opens straight into that party) |
 
+## Watch night (Phase 4)
+
+| Route | Who | What |
+|---|---|---|
+| `/p/[slug]/watch` | laptop on the TV (host link or paired with a code) | 16:9 theater. Two confirmations to open the vault, extra warning if it's before the scheduled time |
+| `/p/[slug]/remote` | host's phone | Next / Back / Reveal / Star / Broken, mystery, QR, order, end the party |
+| `/p/[slug]/live` | guests (scan the QR) | Emoji reactions that float up the TV, upvote what's playing |
+
+Keys on the TV: → or Space next · ← back · R reveal · S star · F fullscreen · Q QR · M mystery.
+
+- **Queue orders:** Fair mix (round robin, no back-to-back where possible), Vibe chapters, Time capsule, Shuffle. Seeded, so a crash rebuilds the same order; Hide Risky and Unwatched only (for night two).
+- **State** lives in Postgres (`watch_sessions`, versioned), so a crash or a two-night party resumes where it stopped.
+- **Realtime:** the server broadcasts only "state changed, version N"; every screen refetches through the API, which checks who's asking. Reactions go phone → TV directly and the TV saves counts every 10 s. Without the `NEXT_PUBLIC_` variables everything still works by polling, minus reactions.
+- **Instagram embeds:** direct `/embed/` iframes, current + next preloaded, old one unmounted so its audio stops. A Reel Instagram deleted shows a fallback card with a QR to open it on a phone and a 30-second act-it-out timer.
+
+## After the party (Phase 5)
+
+| Route | What |
+|---|---|
+| `/p/[slug]/admin` | TV pairing, link health check (counts only), settings, people, backup (CSV/JSON, asks first), end/reopen, Season 2, new host link |
+| `/p/[slug]/recap` | Reel Wrapped: totals, top dropper, most reacted, most upvoted, Hall of Fame, vibes, everyone, the whole vault as a tracklist. Past seasons via `?season=N` |
+
 ## Repo map
 
 ```
@@ -98,6 +122,14 @@ lib/auth/               tokens, PIN hashing, sessions, room-PIN gate
 lib/instagram/          parse (pure) · resolve /share/ links · oEmbed metadata · refresh job
 lib/vault/              dto (the spoiler boundary) · queries · leaderboard + badges
 lib/reels/              link preparation, duplicate messaging, input validation
+lib/queue/              watch-night ordering (pure, seeded, tested)
+lib/watch/              watch state for the TV and guest phones
+lib/realtime/           server broadcast helper
+lib/recap.ts            Reel Wrapped data
+components/watch/       TV, stage (embeds), remote, live, QR, open-the-vault confirmation
+components/admin/       admin page
+components/recap/       recap page
+docs/DEPLOY.md          deployment + smoke test
 lib/db/                 service client, row types
 supabase/migrations/    schema
 scripts/slop-check.mjs  design-rule enforcement
