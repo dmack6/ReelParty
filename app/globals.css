@@ -49,3 +49,12 @@
     *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
   }
 }
+
+/* Watch night: emoji reactions rise and fade. Linear-ish, no bounce. */
+@keyframes rp-float {
+  0% { transform: translate3d(0, 0, 0) scale(0.9); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translate3d(var(--drift, 0px), -62vh, 0) scale(1.1); opacity: 0; }
+}
+.rp-float { animation: rp-float 2.6s cubic-bezier(0.2, 0, 0, 1) forwards; }
+@media (prefers-reduced-motion: reduce) { .rp-float { animation-duration: 1.2s; } }

@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Avatar, Button, Eyebrow } from "@/components/ui/primitives";
+import Link from "next/link";
+import { Avatar, Button, buttonClass, Eyebrow, Input } from "@/components/ui/primitives";
 import { Sheet } from "@/components/ui/sheet";
 import { copyText, useToast } from "@/components/ui/toast";
 import { api, ApiError, partyApi } from "@/lib/client/api";
@@ -59,12 +60,40 @@ export function HostSheet({ slug, open, onClose, onPendingCount }: { slug: strin
     }
   };
 
+  const [tvCode, setTvCode] = useState("");
+  const pairTv = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy("tv");
+    try {
+      await api(`${partyApi(slug)}/screen`, { slug, body: { code: tvCode } });
+      toast("TV paired.");
+      setTvCode("");
+    } catch (e2) {
+      toast(e2 instanceof ApiError ? e2.message : "Couldn't pair.", "danger");
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const invite = `${origin}/p/${slug}`;
   const hostLink = hostToken ? `${invite}?host=${hostToken}` : null;
 
   return (
     <Sheet open={open} onClose={onClose} title="Host">
       <div className="flex flex-col gap-8">
+        <section>
+          <Eyebrow>Watch night</Eyebrow>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Link href={`/p/${slug}/watch`} className={buttonClass("primary")}>TV mode</Link>
+            <Link href={`/p/${slug}/remote`} className={buttonClass("secondary")}>Remote</Link>
+            <Link href={`/p/${slug}/admin`} className={buttonClass("ghost")}>Admin</Link>
+          </div>
+          <form onSubmit={pairTv} className="mt-3 flex gap-2">
+            <Input aria-label="Code on the TV" placeholder="Code on the TV" maxLength={7} value={tvCode} onChange={(e) => setTvCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))} className="max-w-40 font-mono tracking-[0.3em]" />
+            <Button type="submit" busy={busy === "tv"} disabled={tvCode.length !== 6}>Pair a TV</Button>
+          </form>
+        </section>
+
         <section>
           <Eyebrow>Want back in</Eyebrow>
           {claims.length ? (
