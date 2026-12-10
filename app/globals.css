@@ -1,0 +1,51 @@
+/* ReelParty — "Warm Matte Cinema" tokens (Tailwind v4, app/globals.css)
+   Locked. Change only with a reason written next to the change. */
+@import "tailwindcss";
+
+@theme {
+  /* Surfaces — warm, matte, never blue-slate */
+  --color-base:    #0E0E0D;  /* page */
+  --color-surface: #161614;  /* elevated: drawers, sheets, side panels */
+  --color-raised:  #1E1E1B;  /* interactive: inputs, rows on hover, buttons (secondary) */
+
+  /* Ink */
+  --color-ink:     #F2EFE9;  /* primary text        16.8:1 on base */
+  --color-muted:   #9A958C;  /* secondary text       6.5:1 on base */
+  --color-faint:   #6B675F;  /* disabled / ≥18px meta only (3.4:1) — never body copy */
+
+  /* Hairlines — borders replace shadows */
+  --color-line:        #2A2925;
+  --color-line-strong: #3A3833;  /* hover / focus brightening */
+
+  /* The one accent: Kodak amber. Primary action, LIVE, active state, focus ring. Nothing else. */
+  --color-accent:     #E5A00D;   /* 8.6:1 on base; base-colored text on it is 8.6:1 */
+  --color-accent-ink: #0E0E0D;
+
+  /* Status, not accent: destructive confirms + "broken link" marker only */
+  --color-danger: #E5484D;
+
+  /* Type */
+  --font-display: var(--font-instrument-serif), "Times New Roman", serif;
+  --font-sans:    var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono:    var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  /* Motion — crisp, no springs */
+  --ease-snap: cubic-bezier(0.2, 0, 0, 1);
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: var(--ease-snap);
+
+  /* Radius — small and consistent; rows have none */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+}
+
+@layer base {
+  html { background: var(--color-base); color: var(--color-ink); color-scheme: dark; }
+  body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--color-accent); color: var(--color-accent-ink); }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  .tabular { font-variant-numeric: tabular-nums; }   /* countdowns, counters never jitter */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+  }
+}
